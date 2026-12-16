@@ -1,0 +1,19 @@
+{
+  "api": 1,
+  "kind": "tool",
+  "id": "tern.docker",
+  "name": "Docker 容器",
+  "version": "1.2.0",
+  "author": "TernTTY",
+  "description": "浏览容器状态、镜像和端口，搜索远端日志、查看上下文与错误统计，确认后管理容器。",
+  "capability": "docker.containers",
+  "presentation": "panel",
+  "mcp": [
+    { "name": "list", "operation": "docker.list" },
+    { "name": "logs", "operation": "docker.logs" },
+    { "name": "search_logs", "operation": "docker.search_logs" },
+    { "name": "log_summary", "operation": "docker.log_summary" },
+    { "name": "log_context", "operation": "docker.log_context" }
+  ],
+  "action": "打开容器"
+}

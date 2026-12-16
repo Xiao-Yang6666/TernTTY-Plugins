@@ -1,0 +1,11 @@
+{
+  "name": "terntty-plugins",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "plugins:build": "cargo build --manifest-path plugins/Cargo.toml --release --locked --target wasm32-unknown-unknown",
+    "plugins:test": "cargo test --locked --manifest-path plugins/Cargo.toml",
+    "plugins:index": "node catalog.mjs --write",
+    "test": "node catalog.mjs"
+  }
+}
