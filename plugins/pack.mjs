@@ -33,8 +33,14 @@ function pack(manifest, wasm, out, key) {
     m.presentation === undefined || ['panel', 'window'].includes(m.presentation),
     'invalid presentation',
   );
+  if (m.workspace !== undefined) {
+    const w = m.workspace;
+    assert(m.capability === 'docker.containers' && m.presentation === 'panel' &&
+      w.provider === 'docker' && typeof w.files === 'boolean' && typeof w.terminal === 'boolean' &&
+      (w.files || w.terminal) && Object.keys(w).length === 3, 'invalid workspace');
+  }
   if (m.mcp !== undefined) {
-    assert(Array.isArray(m.mcp) && m.mcp.length <= 5, 'invalid MCP tools');
+    assert(Array.isArray(m.mcp) && m.mcp.length <= 12, 'invalid MCP tools');
     const names = new Set(),
       ops = new Set();
     for (const tool of m.mcp) {
@@ -46,6 +52,13 @@ function pack(manifest, wasm, out, key) {
             'docker.search_logs',
             'docker.log_summary',
             'docker.log_context',
+            'docker.start',
+            'docker.stop',
+            'docker.restart',
+            'docker.list_dir',
+            'docker.read_file',
+            'docker.write_file',
+            'docker.make_dir',
           ].includes(tool.operation),
         'invalid MCP capability',
       );
@@ -57,6 +70,8 @@ function pack(manifest, wasm, out, key) {
           !ops.has(tool.operation),
         'invalid or duplicate MCP tool',
       );
+      if (/^docker\.(list_dir|read_file|write_file|make_dir)$/.test(tool.operation))
+        assert(m.workspace?.files, 'missing file workspace');
       names.add(tool.name);
       ops.add(tool.operation);
     }

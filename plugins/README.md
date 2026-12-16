@@ -49,7 +49,10 @@ node plugins/pack.mjs pack plugins/overview/manifest.json plugins/target/wasm32-
 - `docker.list` 只接收 `device`。调用 `plugin_tern_docker_logs` 时可传 `{"device":"设备 ID","container":"api","tail":200}`。容器名或 ID 须匹配 `^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$`。可选的 `tail` 是 1 到 1,000 的整数，默认 200。两种操作均拒绝额外字段。
 - Docker 1.2.0 的分析工具依赖远端 /usr/bin/python3 和 /usr/bin/docker。示例参数为 {"device":"设备ID","container":"api","since":"1h","levels":["ERROR","FATAL"],"keyword":"timeout"}。搜索和上下文支持 limit、context。按近 24 小时内最多 10000 行分析，scanLimited 或 resultLimited 为 true 时结果不完整。
 - 安装或更新后，用户在「管理权限」选择目标设备并单独勾选「开放 MCP」。只有启用设备 MCP 且获得两项授权的目标会出现在 `tools/list` 的 `device` 枚举中。没有可用目标时隐藏工具。修改授权后请刷新客户端的工具列表。
-- 宿主校验参数并调用内置的只读操作，沿用设备策略、审批与审计。插件无法提供命令模板或任意 Wasm 回调。日志直接返回给智能体，可能包含敏感信息和不可信文本。
+- 0.6.6 起，面板插件可声明 `"workspace":{"provider":"docker","files":true,"terminal":true}`。当前仅支持 docker.containers，两个布尔值必须提供，至少启用一个。宿主创建文件视图和终端，Wasm 不接收文件内容或终端输入。终端需设备全部权限、单独授权以及每次确认。
+- 新增 docker.list_dir、docker.read_file、docker.make_dir、docker.write_file 需声明 files。参数为 device、container（list 返回的完整 ID）、path（设备 MCP 根目录下的容器绝对路径，不跨挂载）。写入需 content（UTF-8，最多 64 KiB）。省略 expected 只能新建，覆盖时传读取结果的 revision 并逐次审批。文件调用需要宿主机 Python 3 和容器 /bin/sh、stat 等工具。
+- docker.start、docker.stop、docker.restart 接收 device 和完整 container ID，要求全部权限并逐次审批。授权变更后刷新工具列表。插件更新须重新授权。
+- 宿主校验参数并调用内置操作，沿用设备策略、审批与审计。插件无法提供命令模板或任意 Wasm 回调。日志直接返回给智能体，可能包含敏感信息和不可信文本。
 - 取消勾选、停用或卸载后，旧工具调用将被拒绝。更改连接目标或更新插件需要重新授权。插件工具和内置 `exec_command` 的权限分别管理。
 
 ## 输入与数据最小化

@@ -38,7 +38,7 @@ const entries = readdirSync('extensions')
       file,
       id,
       version,
-      minApp: id === 'tern.docker' ? '0.6.5' : '0.6.4',
+      minApp: id === 'tern.docker' ? '0.6.6' : '0.6.4',
       sha256: createHash('sha256').update(raw).digest('hex'),
     };
   });
